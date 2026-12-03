@@ -156,4 +156,20 @@ public final class MTCharacterPrimitives {
 
         return receiver;
     }
+
+    /**
+     * (03/12) Forme SOURCE : le caractere avec son
+     * $, comme au litteral. $a printString -> $a.
+     */
+    @Primitive("printString")
+    public static MTObject printString(
+            MTObject receiver,
+            MTObject... arguments) {
+
+        MTCharacter self = (MTCharacter) receiver;
+
+        return context(receiver).newString(
+            "$" + String.valueOf(
+                Character.toChars(self.javaValue())));
+    }
 }

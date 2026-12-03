@@ -82,4 +82,15 @@ public final class MTNilPrimitives {
 
         return context(receiver).newString("nil");
     }
+
+    /**
+     * (03/12) Forme SOURCE : nil s'ecrit nil.
+     */
+    @Primitive("printString")
+    public static MTObject printString(
+            MTObject receiver,
+            MTObject... arguments) {
+
+        return context(receiver).newString("nil");
+    }
 }

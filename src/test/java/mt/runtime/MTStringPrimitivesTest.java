@@ -169,4 +169,104 @@ public class MTStringPrimitivesTest {
                 .send(MTSymbol.intern("replaceAll:with:"),
                       c.newString(""), c.newString("X")));
     }
+
+    //
+    // (03/12) Tout en codepoints : U+1F600 (un
+    // emoji, deux unites UTF-16) compte pour UN
+    // partout.
+    //
+    private static final String AVEC_EMOJI =
+        "a\uD83D\uDE00b";
+
+    @Test
+    void sizeEnCodepoints() {
+        MTObject result = bootstrap.getContext()
+            .newString(AVEC_EMOJI)
+            .send(MTSymbol.intern("size"));
+
+        assertEquals(3,
+            ((MTInteger) result).javaValue());
+    }
+
+    @Test
+    void atRendLeCaractereSupplementaire() {
+        MTObject result = bootstrap.getContext()
+            .newString(AVEC_EMOJI)
+            .send(MTSymbol.intern("at:"),
+                  bootstrap.getContext().newInteger(2));
+
+        assertEquals(0x1F600,
+            ((MTCharacter) result).javaValue());
+    }
+
+    @Test
+    void atHorsBornesEnCodepoints() {
+        // En UTF-16 la chaine a 4 unites : sans la
+        // correction, l'indice 4 repondait 'b'.
+        assertThrows(
+            mt.runtime.exceptions.MTException.class,
+            () -> bootstrap.getContext()
+                .newString(AVEC_EMOJI)
+                .send(MTSymbol.intern("at:"),
+                      bootstrap.getContext()
+                          .newInteger(4)));
+    }
+
+    @Test
+    void indexOfEnCodepoints() {
+        MTContext c = bootstrap.getContext();
+
+        MTObject r = c.newString(AVEC_EMOJI)
+            .send(MTSymbol.intern("indexOf:"),
+                  c.newString("b"));
+
+        assertEquals(3,
+            ((MTInteger) r).javaValue());
+    }
+
+    @Test
+    void indexOfDeLEmoji() {
+        MTContext c = bootstrap.getContext();
+
+        MTObject r = c.newString(AVEC_EMOJI)
+            .send(MTSymbol.intern("indexOf:"),
+                  c.newString("\uD83D\uDE00"));
+
+        assertEquals(2,
+            ((MTInteger) r).javaValue());
+    }
+
+    @Test
+    void indexOfAbsentRendZero() {
+        MTContext c = bootstrap.getContext();
+
+        MTObject r = c.newString(AVEC_EMOJI)
+            .send(MTSymbol.intern("indexOf:"),
+                  c.newString("z"));
+
+        assertEquals(0,
+            ((MTInteger) r).javaValue());
+    }
+
+    @Test
+    void reversePreserveLesSupplementaires() {
+        MTObject result = bootstrap.getContext()
+            .newString(AVEC_EMOJI)
+            .send(MTSymbol.intern("reverse"));
+
+        assertEquals("b\uD83D\uDE00a",
+            result.toString());
+    }
+
+    @Test
+    void copyFromToEnCodepoints() {
+        MTContext c = bootstrap.getContext();
+
+        MTObject result = c.newString(AVEC_EMOJI)
+            .send(MTSymbol.intern("copyFrom:to:"),
+                  c.newInteger(2), c.newInteger(2));
+
+        assertEquals("\uD83D\uDE00",
+            result.toString());
+    }
 }

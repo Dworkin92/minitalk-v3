@@ -8,6 +8,7 @@ import org.antlr.v4.runtime.misc.ParseCancellationException;
 import mt.bootstrap.MTBootstrap;
 import mt.interpreter.MTInterpreter;
 import mt.runtime.MTObject;
+import mt.runtime.MTSymbol;
 import mt.runtime.exceptions.MTException;
 
 /**
@@ -139,7 +140,9 @@ public class Main {
                         .MTObjectPrimitives.lineOpen = false;
                 }
 
-                System.out.println(result.asString());
+                System.out.println(result.send(
+                    MTSymbol.intern("printString"))
+                    .asString().javaValue());
 
             } catch (MTException e) {
                 // Une erreur ne tue pas le REPL :

@@ -85,6 +85,12 @@ public final class MTStringPrimitives {
         return context(self).newString(result.toString());
     }
 
+    /**
+     * (03/12) En CODEPOINTS : un caractere
+     * supplementaire (emoji, ...) compte pour UN,
+     * pas pour ses deux unites UTF-16. Coherent
+     * avec at: et copyFrom:to:.
+     */
     @Primitive("size")
     public static MTObject size(
             MTObject receiver,
@@ -92,7 +98,9 @@ public final class MTStringPrimitives {
 
         MTString self = (MTString) receiver;
 
-        return context(self).newInteger(self.javaValue().length());
+        return context(self).newInteger(
+            self.javaValue().codePointCount(
+                0, self.javaValue().length()));
     }
 
     @Primitive("isEmpty")
@@ -121,6 +129,9 @@ public final class MTStringPrimitives {
     /**
      * Acces 1-based : 'abc' at: 2 -> $b.
      * MTCharacter depuis le 29/10.
+     * (03/12) En CODEPOINTS : la garde et l'acces
+     * parlent le meme compteur -- l'emoji se lit
+     * a sa position, l'indice au-dela est refuse.
      */
     @Primitive("at:")
     public static MTObject at(
@@ -128,31 +139,50 @@ public final class MTStringPrimitives {
             MTObject... arguments) {
 
         MTString self = (MTString) receiver;
+        String chars = self.javaValue();
+
+        int n = chars.codePointCount(0, chars.length());
         int index =
             asInteger(arguments[0], "at:").javaValue();
 
-        if (index < 1 || index > self.javaValue().length()) {
+        if (index < 1 || index > n) {
             throw new MTException(
                 "Index hors bornes : " + self
                 + " at: " + index);
         }
 
+        int begin =
+            chars.offsetByCodePoints(0, index - 1);
+
         return context(self).newCharacter(
-            self.javaValue().codePointAt(index - 1));
+            chars.codePointAt(begin));
     }
 
-    /** Position 1-based de la premiere occurrence, 0 si absente */
+    /**
+     * Position 1-based de la premiere occurrence,
+     * 0 si absente. (03/12) En CODEPOINTS : la
+     * position rendue est celle du LANGAGE, pas
+     * celle des unites UTF-16.
+     */
     @Primitive("indexOf:")
     public static MTObject indexOf(
             MTObject receiver,
             MTObject... arguments) {
 
         MTString string = (MTString) receiver;
-        MTString sought = asString(arguments[0], "indexOf:");
+        MTString sought =
+            asString(arguments[0], "indexOf:");
+
+        String chars = string.javaValue();
+        int charIndex =
+            chars.indexOf(sought.javaValue());
+
+        if (charIndex < 0) {
+            return context(receiver).newInteger(0);
+        }
 
         return context(receiver).newInteger(
-            string.javaValue().indexOf(
-                sought.javaValue()) + 1);
+            chars.codePointCount(0, charIndex) + 1);
     }
 
     @Primitive("contains:")
@@ -221,7 +251,12 @@ public final class MTStringPrimitives {
             self.javaValue().repeat(count));
     }
 
-    /** 'hello' reverse = 'olleh' */
+    /**
+     * 'hello' reverse = 'olleh'. (03/12) En
+     * CODEPOINTS : le reverse de Java echange les
+     * unites UTF-16 et DEFAIT les paires de
+     * substitution -- l'emoji revenait en morceaux.
+     */
     @Primitive("reverse")
     public static MTObject reverse(
             MTObject receiver,
@@ -230,8 +265,24 @@ public final class MTStringPrimitives {
         MTString string = (MTString) receiver;
 
         return context(receiver).newString(
-            new StringBuilder(string.javaValue())
-                .reverse().toString());
+            reverseCodePoints(string.javaValue()));
+    }
+
+    /** Renverse par codepoints, paires intactes */
+    private static String reverseCodePoints(
+            String chars) {
+
+        int[] points = chars.codePoints().toArray();
+
+        StringBuilder result =
+            new StringBuilder(chars.length());
+
+        for (int i = points.length - 1;
+                i >= 0; i--) {
+            result.appendCodePoint(points[i]);
+        }
+
+        return result.toString();
     }
 
     @Primitive("uppercase")
@@ -419,5 +470,22 @@ public final class MTStringPrimitives {
             MTObject... arguments) {
 
         return receiver;
+    }
+
+    /**
+     * (03/12) Forme SOURCE : les quotes, l'interne
+     * double -- miroir du printable du dictionnaire
+     * (08/11). 'abc' printString -> 'abc'.
+     */
+    @Primitive("printString")
+    public static MTObject printString(
+            MTObject receiver,
+            MTObject... arguments) {
+
+        MTString self = (MTString) receiver;
+
+        return context(self).newString(
+            "'" + self.javaValue()
+                .replace("'", "''") + "'");
     }
 }

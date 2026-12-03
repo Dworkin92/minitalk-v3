@@ -380,9 +380,30 @@ Règles :
       (Integer, Float, Character, String, Array, Dictionary)
       surchargent. La comparaison est TOTALE : entre types
       différents, elle rend false, jamais une erreur.
+
     - `==` — identité stricte, définie ICI et héritée par
       toutes les classes (07/11) : plus aucune classe ne la
       redéfinit.
+
+    - printString
+
+#### printString
+
+Rend la forme **source** de l'objet : la chaîne de
+caractères qui, réévaluée, redonne un objet égal.
+`'abc' printString` rend `'abc'` (avec les
+guillemets), `$a printString` rend `$a`,
+`#alpha printString` rend `#alpha`, `42 printString`
+rend `42`, `nil printString` rend `nil`. Une
+instance de classe utilisateur rend son article
+suivi du nom de sa classe : `an Etudiant`,
+`a Personne`.
+
+La doctrine : `asString` rend le contenu nu,
+`printString` rend la forme qui se réévalue
+(décision du 22/11 pour Symbol, généralisée le
+03/12). La console (`print`, `printLn`) parle
+`asString` ; l'écho du REPL parle `printString`.
 
 ### Class
 
@@ -611,7 +632,11 @@ Autres règles :
 
 ### String
 
-### String
+Tout caractère est exprimé en **codepoints** (03/12) : un
+caractère supplémentaire (emoji, etc.) correspond à UN
+élément — `size`, `at:`, `indexOf:`,
+`copyFrom:to:` et `reverse` utilisent une
+représentation unifiée des caractères
 
     , * size at: isEmpty
     = 
@@ -882,3 +907,18 @@ Une erreur de syntaxe remonte en `ParseCancellationException`
   avec le `#`) ; symbole littéral non glouton (un `:`
   par mot jusqu'au dernier, comme en Smalltalk) ; le `^`
   sort du bloc courant, `^^` refusé.
+
+- 03/12 : String entièrement en codepoints —
+  `size` compte les caractères (plus les unités
+  UTF-16), `at:` refuse l'indice au-delà du
+  dernier caractère (il répondait 'b'),
+  `indexOf:` rend la position du langage,
+  `reverse` ne défait plus les paires de
+  substitution. La chaîne est ce qu'elle
+  affiche : un caractère, un compteur.
+
+- 03/12 : printString généralisé à Object. La
+  console affiche le contenu ; le REPL affiche la
+  forme source, qui se réévalue. Une instance de
+  classe utilisateur s'affiche avec son article :
+  an Etudiant, a Personne.

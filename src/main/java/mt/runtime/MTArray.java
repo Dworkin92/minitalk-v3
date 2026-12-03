@@ -60,8 +60,29 @@ public final class MTArray
     public String toString() {
         return "#("
             + elements.stream()
-                .map(Object::toString)
+                .map(MTArray::printable)
                 .collect(Collectors.joining(" "))
             + ")";
+    }
+
+    /**
+     * (03/12) Rendu RE-EVALUABLE, miroir du
+     * printable du dictionnaire (08/11) : les
+     * chaines sont quotees (echappement ''), les
+     * caracteres prennent leur $.
+     */
+    private static String printable(MTObject object) {
+
+        if (object instanceof MTString s) {
+            return "'" + s.javaValue()
+                .replace("'", "''") + "'";
+        }
+
+        if (object instanceof MTCharacter c) {
+            return "$" + String.valueOf(
+                Character.toChars(c.javaValue()));
+        }
+
+        return object.toString();
     }
 }
