@@ -865,7 +865,63 @@
   possible ; refusé désormais, comme pour super.
   262 tests OK !
   
+### 03/12/2026
 
+* Tout en codepoints. La chaîne comptait en
+  unités UTF-16 alors qu'elle se lit en
+  caractères : un emoji valait deux. Quatre
+  brèches comblées d'un coup : size compte les
+  caractères, at: refuse l'indice au-delà du
+  dernier caractère (il répondait le 'b'
+  suivant l'emoji), indexOf: rend la position
+  du langage, reverse ne défait plus les
+  paires de substitution.
+  Leçon : quand un fossé se cache dans une
+  chaîne, il n'est jamais seul. L'audit a
+  trouvé quatre brèches là où le journal n'en
+  voyait qu'une.
+  270 tests OK !
+
+### 03/12/2026 (suite)
+
+* printString généralisé. Le symbole seul avait sa
+  forme source depuis le 22/11 ; toutes les
+  classes l'ont désormais. La chaîne revient avec
+  ses guillemets, le caractère avec son $, nil
+  sous son nom, une instance sous "an/a SaClasse".
+  Le REPL parle la forme source : ce qu'il rend
+  se réévalue tel quel. La console, elle, reste
+  au contenu — pour l'œil, pas pour la machine.
+  Au passage, le tableau apprend à citer ses
+  chaînes : #('abc'), comme le dictionnaire le
+  fait depuis le 08/11.
+  282 tests OK !
+
+### 04/12/2026
+
+* Les regex, et le confort. La doctrine du
+  littéral tenait depuis le 22/11 : les regex
+  entrent par leur propre porte — matchesRegex:,
+  replaceAllRegex:with:, replaceFirstRegex:with:
+  — et le remplacement reste du texte. Pas de
+  $1 : un sélecteur, un sens. Jean-Marc a tenté
+  les groupes, regardé, et les a remis à plus
+  tard : la porte reste ouverte.
+* Le confort : timesRepeat: chez Integer,
+  detect:ifNone: et inject:into: chez Array.
+  Le pli gauche était le dernier absent de la
+  famille do:/collect:/select:.
+* Une soirée d'école aussi : quatre échecs à la
+  première passe, trois dus aux tests eux-mêmes
+  (assertions mal écrites, motif avide mal
+  prédit). Le témoin ne juge pas que les
+  rustines ; il juge le banc entier.
+* Découverte au passage : le lexer mange les
+  échappements dans les chaînes littérales
+  ('\[' devient '['). Non documenté ; un jour,
+  un écriteau.
+  300 tests OK — pile rond !
+  
 ## Prochain objectif
 
 ### Notes pour plus tard
