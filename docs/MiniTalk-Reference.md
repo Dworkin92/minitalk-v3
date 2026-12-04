@@ -522,7 +522,7 @@ C, décision du 24/10 étendue ici).
     = < > <= >=
     abs, even, odd, min:, max:
     shr: shl:
-    to:
+    to: to:by: to:do: to:by:do: timesRepeat:
     asString asFloat yourself
 
 `abs` :
@@ -574,7 +574,7 @@ C, décision du 24/10 étendue ici).
     inutilisé dans le corps).
     Il n'y a pas de génération d'un array intermédiaire.
 
-`1 to: 20 by: 2 do: [ :i | aBlock ]`
+  `1 to: 20 by: 2 do: [ :i | aBlock ]`, 
     exécution du block aBlock pour tous les entiers impairs,
     bornes incluses. Même loi pour le paramètre.
     Il n'y a pas de génération d'un array intermédiaire.
@@ -584,6 +584,13 @@ Des bornes mal orientées n'invoquent JAMAIS le bloc
 Le pas nul est une erreur explicite.
 Rend le récepteur (convention `do:`).
 
+`timesRepeat`,
+  ```smalltalk
+  3 timesRepeat: [...]
+  ```
+  évalue le bloc trois
+  fois, sans argument. Retourne le receveur,
+  comme do:. Un compte négatif est refusé.
 
 ### Float
     + - * / % ** negated
@@ -644,6 +651,7 @@ représentation unifiée des caractères
 
     trim
     copyFrom:to: replaceAll:with: replaceFirst:with:
+    matchesRegex: replaceAllRegex:With: replaceFirstRegex:with:
 
     indexOf: contains:
     asString
@@ -670,11 +678,29 @@ première seulement, sans chevauchement ; motif absent :
 chaîne inchangée ; motif vide : `MTException`. Deux
 contrats, deux sélecteurs.
 
+`matchesRegex: unMotif`
+Vrai si la chaîne ENTIÈRE correspond au motif
+(expression régulière Java). Le motif ancre la
+chaîne entière : `'abcX' matchesRegex: 'abc'`
+est faux.
+
+`replaceAllRegex:with:` / `replaceFirstRegex:with:`
+Comme `replaceAll:with:` / `replaceFirst:with:`,
+mais le motif est une expression régulière Java.
+Le remplacement est LITTÉRAL, comme pour le
+couple littéral : pas de groupes `$1`. Un motif
+vide est refusé ; un motif invalide est refusé
+avec son explication. Un sélecteur, un sens :
+le motif est régulier, le remplacement est du
+texte.
+
 `at:` rend un **Character** (29/10) — plus un codepoint
 brut. `times` : la répétition `*` (voir Character).
 La concaténation `,` accepte un `Character` à droite :
 `'ab' , $c` -> `'abc'`. Le résultat d'une concaténation
 est toujours une `String`.
+
+
 
 ### Character
     , *
@@ -775,6 +801,8 @@ monde donné : `#a == #a` est vrai. `asString` retourne le nom sans le `#`.
  | `do: unBloc` | parcourt, invoque le bloc avec chaque élément, retourne le récepteur |
  | `collect: unBloc` | tableau des valeurs du bloc |
  | `select: unBloc` | éléments pour lesquels le bloc retourne vrai — **strictement booléen**, sinon `MTException` |
+ | `detect: scanBloc ifNone: unBloc` | Rend le premier élément pour lequel `scanBloc` dit vrai. Si aucun ne convient, rend la valeur de `unBloc` (ifNone:). Le bloc de détection doit être strictement booléen, comme select: |
+ | `inject: uneGraine into: unBloc` | `unBloc` est une opération à deux arguments : l'accumulateur (le résultat du tour précédent) et l'élément courant de l'array receveur. Itérée sur chaque élément, de gauche à droite ; la première opération reçoit `uneGraine` comme accumulateur. Rend l'accumulateur final. #(1 2 3) inject: 0 into: [:acc :e | acc + e] rend 6  |
  | `includes: unObjet` | vrai si un élément est égal par son message `=` (égalité profonde) |
 
 Affichage : `#(1 2 3)`, tableaux imbriqués compris ; les chaînes
@@ -922,3 +950,12 @@ Une erreur de syntaxe remonte en `ParseCancellationException`
   forme source, qui se réévalue. Une instance de
   classe utilisateur s'affiche avec son article :
   an Etudiant, a Personne.
+
+- 04/12 : les expressions régulières vivent à
+  côté du couple littéral : matchesRegex:,
+  replaceAllRegex:with:, replaceFirstRegex:with:.
+  Le motif est régulier, le remplacement reste du
+  texte — pas de groupes $1, la porte reste
+  ouverte à un sélecteur dédié. Le confort arrive
+  chez Integer (timesRepeat:) et Array
+  (detect:ifNone:, inject:into:).

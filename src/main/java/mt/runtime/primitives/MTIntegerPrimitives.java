@@ -295,6 +295,34 @@ public final class MTIntegerPrimitives {
     }
 
     /**
+     * (04/12) 3 timesRepeat: [...] : itere le bloc
+     * SANS argument, n fois. Convention do: :
+     * retourne le recepteur. Refus propre du compte
+     * negatif, comme la repetition * des chaines.
+     */
+    @Primitive("timesRepeat:")
+    public static MTObject timesRepeat(
+            MTObject receiver,
+            MTObject... arguments) {
+
+        MTInteger self = (MTInteger) receiver;
+        int count = self.javaValue();
+        MTMethod block =
+            asBlock(arguments[0], "timesRepeat:");
+
+        if (count < 0) {
+            throw new MTException(
+                "Repetition negative : " + count);
+        }
+
+        for (int i = 0; i < count; i++) {
+            block.invoke(null);
+        }
+
+        return self;
+    }
+
+    /**
      * 1 to: 10 by: 2 -> #(1 3 5 7 9). Le sens de
      * parcours est donne par le signe du pas ; des
      * bornes mal orientees donnent un tableau vide

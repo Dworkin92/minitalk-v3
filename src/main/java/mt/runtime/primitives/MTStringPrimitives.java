@@ -7,6 +7,9 @@ import mt.runtime.MTObject;
 import mt.runtime.MTString;
 import mt.runtime.exceptions.MTException;
 
+import java.util.regex.Matcher;
+import java.util.regex.PatternSyntaxException;
+
 public final class MTStringPrimitives {
 
     private MTStringPrimitives() {
@@ -405,6 +408,104 @@ public final class MTStringPrimitives {
 
         return replace(receiver, arguments,
             true, "replaceAll:with:");
+    }
+
+    //
+    // (04/12) REGEX. Doctrine : un sens par selecteur
+    // -- les regex vivent A COTE du couple LITTERAL
+    // replaceAll:with: (22/11). Le motif est une
+    // expression reguliere Java ; le REMPLACEMENT
+    // est LITTERAL (quoteReplacement) : pas de
+    // groupes $1 -- porte ouverte, un jour, a un
+    // selecteur dedie (doctrine at:ifAbsent:).
+    //
+
+    /**
+     * matchesRegex: vrai si la CHAINE ENTIERE
+     * correspond au motif.
+     */
+    @Primitive("matchesRegex:")
+    public static MTObject matchesRegex(
+            MTObject receiver,
+            MTObject... arguments) {
+
+        MTString self = (MTString) receiver;
+
+        String pattern = asString(
+            arguments[0], "matchesRegex:").javaValue();
+
+        try {
+            return context(self).newBoolean(
+                self.javaValue().matches(pattern));
+        }
+        catch (PatternSyntaxException e) {
+            throw new MTException(
+                "Motif regex invalide (matchesRegex:) : "
+                + e.getDescription());
+        }
+    }
+
+    /**
+     * Toutes les occurrences. Miroir de
+     * replaceAll:with: : meme garde, motif vide
+     * refuse ; le remplacement est LITTERAL.
+     */
+    @Primitive("replaceAllRegex:with:")
+    public static MTObject replaceAllRegex(
+            MTObject receiver,
+            MTObject... arguments) {
+
+        return replaceRegex(receiver, arguments,
+            true, "replaceAllRegex:with:");
+    }
+
+    /** Premiere occurrence seulement, miroir AWK */
+    @Primitive("replaceFirstRegex:with:")
+    public static MTObject replaceFirstRegex(
+            MTObject receiver,
+            MTObject... arguments) {
+
+        return replaceRegex(receiver, arguments,
+            false, "replaceFirstRegex:with:");
+    }
+
+    /**
+     * Drapeau prive, meme doctrine que le replace
+     * litteral : deux contrats, deux selecteurs.
+     */
+    private static MTObject replaceRegex(
+            MTObject receiver,
+            MTObject[] arguments,
+            boolean all,
+            String selector) {
+
+        MTString self = (MTString) receiver;
+        String chars = self.javaValue();
+
+        String motif = asString(
+            arguments[0], selector).javaValue();
+        String remplacement = asString(
+            arguments[1], selector).javaValue();
+
+        if (motif.isEmpty()) {
+            throw new MTException(
+                "Chaine vide a remplacer (" + selector + ")");
+        }
+
+        try {
+            String result = all
+                ? chars.replaceAll(motif,
+                    Matcher.quoteReplacement(remplacement))
+                : chars.replaceFirst(motif,
+                    Matcher.quoteReplacement(remplacement));
+
+            return context(self).newString(result);
+        }
+        catch (PatternSyntaxException e) {
+            throw new MTException(
+                "Motif regex invalide (" + selector
+                + ") : " + e.getDescription());
+        }
     }
 
     /**

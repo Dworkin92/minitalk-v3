@@ -192,6 +192,68 @@ public final class MTArrayPrimitives {
     }
 
     /**
+     * (04/12) detect:ifNone: rend le premier element
+     * pour lequel le bloc dit vrai ; si aucun, rend
+     * la valeur du bloc ifNone (sans argument).
+     * Conditions strictement booleennes, comme
+     * select: (24/10).
+     */
+    @Primitive("detect:ifNone:")
+    public static MTObject detectIfNone(
+            MTObject receiver,
+            MTObject... arguments) {
+
+        MTArray self = (MTArray) receiver;
+        MTMethod block =
+            asBlock(arguments[0], "detect:ifNone:");
+        MTMethod ifNone =
+            asBlock(arguments[1], "detect:ifNone:");
+
+        for (MTObject element : self.javaValue()) {
+
+            MTObject verdict =
+                block.invoke(null, element);
+
+            if (!(verdict instanceof MTBoolean b)) {
+                throw new MTException(
+                    "detect:ifNone: attend un bloc"
+                    + " strictement booleen, pas "
+                    + verdict);
+            }
+
+            if (b.javaValue()) {
+                return element;
+            }
+        }
+
+        return ifNone.invoke(null);
+    }
+
+    /**
+     * (04/12) inject:into: : le pli gauche.
+     * #(1 2 3) inject: 0 into: [:acc :e | acc + e]
+     * -> 6. Le bloc recoit l'accumulateur puis
+     * l'element ; tableau vide -> graine intacte.
+     */
+    @Primitive("inject:into:")
+    public static MTObject injectInto(
+            MTObject receiver,
+            MTObject... arguments) {
+
+        MTArray self = (MTArray) receiver;
+        MTObject accumulator = arguments[0];
+        MTMethod block =
+            asBlock(arguments[1], "inject:into:");
+
+        for (MTObject element : self.javaValue()) {
+            accumulator = block.invoke(null,
+                accumulator, element);
+        }
+
+        return accumulator;
+    }
+
+    /**
      * includes: vrai si un element est egal a
      * l'argument, par son propre message '=' -- la
      * meme egalite profonde que pour l'egalite des
