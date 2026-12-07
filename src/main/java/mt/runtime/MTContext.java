@@ -9,12 +9,14 @@ import mt.runtime.primitives.MTArrayPrimitives;
 import mt.runtime.primitives.MTBlockPrimitives;
 import mt.runtime.primitives.MTBooleanPrimitives;
 import mt.runtime.primitives.MTDictionaryPrimitives;
+import mt.runtime.primitives.MTFilePrimitives;
 import mt.runtime.primitives.MTIntegerPrimitives;
 import mt.runtime.primitives.MTFloatPrimitives;
 import mt.runtime.primitives.MTCharacterPrimitives;
 import mt.runtime.primitives.MTNilPrimitives;
 import mt.runtime.primitives.MTObjectPrimitives;
 import mt.runtime.primitives.MTClassPrimitives;
+import mt.runtime.primitives.MTConsolePrimitives;
 import mt.runtime.primitives.MTPrimitiveInstaller;
 import mt.runtime.primitives.MTStringPrimitives;
 import mt.runtime.primitives.MTSymbolPrimitives;
@@ -46,6 +48,8 @@ public final class MTContext {
     private final MTClass dictionaryClass;
     private final MTClass symbolClass;
     private final MTClass characterClass;
+    private final MTClass fileClass;
+    private final MTClass consoleClass;
 
     //
     // Singletons du contexte
@@ -85,6 +89,8 @@ public final class MTContext {
         dictionaryClass = new MTClass(this, "Dictionary", objectClass);
         symbolClass  = new MTClass(this, "Symbol", objectClass);
         characterClass = new MTClass(this, "Character", objectClass);
+        fileClass    = new MTClass(this, "File", objectClass);
+        consoleClass = new MTClass(this, "Console", objectClass);
 
         nil         = new MTNil();
         trueObject  = new MTBoolean(true);
@@ -102,6 +108,8 @@ public final class MTContext {
         characterClass.setMTClass(classClass);
         nilClass.setMTClass(classClass);
         booleanClass.setMTClass(classClass);
+        fileClass.setMTClass(classClass);
+        consoleClass.setMTClass(classClass);
 
 
         nil.setMTClass(nilClass);
@@ -120,6 +128,8 @@ public final class MTContext {
         registerClass(dictionaryClass);
         registerClass(symbolClass);
         registerClass(characterClass);
+        registerClass(fileClass);
+        registerClass(consoleClass);
     }
 
     /**
@@ -151,6 +161,8 @@ public final class MTContext {
         MTPrimitiveInstaller.install(dictionaryClass, MTDictionaryPrimitives.class);
         MTPrimitiveInstaller.install(symbolClass,     MTSymbolPrimitives.class);
         MTPrimitiveInstaller.install(characterClass,  MTCharacterPrimitives.class);
+        MTPrimitiveInstaller.install(fileClass,       MTFilePrimitives.class);
+        MTPrimitiveInstaller.install(consoleClass,    MTConsolePrimitives.class);
     }
 
     //
@@ -273,6 +285,14 @@ public final class MTContext {
 
     public MTClass getStringClass() {
         return stringClass;
+    }
+
+    public MTClass getFileClass() {
+        return fileClass;
+    }
+
+    public MTClass getConsoleClass() {
+        return consoleClass;
     }
 
     public MTClass getBlockClass() {

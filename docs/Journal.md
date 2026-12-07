@@ -939,6 +939,26 @@
   raison, l'arithmétique du cuisinier non.
   314 tests OK !
 
+### 07/12/2026 (suite)
+
+* File et Console. Le monde n'est plus hermétique :
+  miniTalk lit et écrit des fichiers, ils
+  survivent à la session. Doctrine d'ouverture :
+  un mode, un sélecteur ; la fin de fichier rend
+  nil, et ifNil: fait le reste ; le fichier absent
+  est une erreur, pas un silence ; tout fichier
+  ouvert se ferme explicitement. Les écritures
+  sont immédiates : ce qui est écrit est sur le
+  disque, même si le programme meurt.
+  
+* Une leçon de précédence : l'argument d'un
+  mot-clé prend l'unaire d'abord — le banc l'a
+  rappelé à l'architecte. Et une leçon de
+  plateforme : Windows ne supprime pas un fichier
+  ouvert ; les tests ferment tout, toujours, même
+  dans les chemins d'erreur.
+  325 tests OK !
+
 ## Prochain objectif
 
 ### Notes pour plus tard

@@ -116,7 +116,12 @@ Smalltalk) :
     3 + 4                   binaire (un argument)
     x max: y                clé    (n arguments)
 
-L'évaluation des priorités suit l'A.O.S qui est la suivante :
+
+#### cas du calcul arithmetique
+
+Dans le cas du calcul arithmétique, l'évaluation des priorités
+suit l'A.O.S qui est la suivante :
+
 1. messages unaires
 2. signe unaire `-`, `+` (sur l'expression entière :
    `-2 ** 2` = `(-2) ** 2` = 4)
@@ -147,16 +152,27 @@ Le signe unaire est unique : `--3` est refusé par la
 grammaire. La double négation s'écrit `-(-3)`, à la
 manière mathématique.
 
-**Attention — l'argument d'un message à mot-clé est une
-expression binaire complète.** Tout ce qui suit le
-deux-points est évalué d'abord :
 
-    'hello' at: 1 = $h     se lit :  'hello' at: (1 = $h)   !
+#### précédence des messages en général
+
+Tout comme pour l'AOS :
+
+* les messages unaires sont de la priorité la plus haute et sont évalués en premier.
+* les messages de type opérateurs binaires
+* les messages à mots-clés sont évalués ensuite
+
+Ainsi : `File openRead: 'x' readAll`
+se lit `File openRead: ('x' readAll)`. Pour
+enchaîner sur le résultat, nommez-le dans une
+variable locale, ou mettez des parenthèses :
+`(File openRead: 'x') readAll`.
+
+Autre exemple :
+   `'hello' at: 1 = $h `    se lit :  `'hello' at: (1 = $h)` 
 
 Pour comparer le caractère rendu par `at:`, il faut
 parenthéser :
-
-    ('hello' at: 1) = $h
+    `('hello' at: 1) = $h `
 
 C'est le comportement Smalltalk standard ; la grammaire
 est saine, mais l'oubli des parenthèses est l'erreur
@@ -832,6 +848,41 @@ message ». `5 to: 1` → tableau vide. `to:by:` viendra plus tard.
     whileTrue: whileFalse:
     asString
 
+### File
+
+Un fichier texte ouvert : la seule classe du monde
+qui porte une ressource externe, donc la seule qui
+se ferme. Les modes viennent un par un, un mode un
+sélecteur.
+
+| Message | Sémantique |
+|---|---|
+| `File openRead: unChemin` | Ouvre le fichier en LECTURE (UTF-8, codepoints). Fichier absent : erreur explicite. Rend un File |
+| `File openWrite: unChemin` | Ouvre le fichier en ÉCRITURE : créé s'il n'existe pas, vidé s'il existe. Rend un File |
+| `File openAppend: unChemin` | Ouvre le fichier en ÉCRITURE À LA FIN : créé s'il n'existe pas, l'écriture ajoute après le contenu existant. Rend un File |
+| `unFile readLine` | Rend la prochaine ligne, SANS sa fin de ligne, en String. Fin de fichier : rend nil — `ifNil:` fait le reste |
+| `unFile readAll` | Rend tout le fichier en une String |
+| `unFile atEnd` | Vrai quand il ne reste rien à lire |
+| `unFile write: uneString` | Écrit la chaîne, sans fin de ligne. Écriture immédiate (flush) |
+| `unFile writeLn: uneString` | Écrit la chaîne, puis la fin de ligne native de la machine |
+| `unFile close` | Ferme le fichier. Rend le fichier. Toute opération ensuite : erreur explicite |
+
+Lire dans un fichier ouvert en écriture, ou
+écrire dans un fichier ouvert en lecture : erreur
+explicite.
+
+### Console
+
+Les canaux standard : jamais ouverts, jamais
+fermés. `print` / `printLn` restent chez Object ;
+Console ajoute la sortie d'erreur et l'entrée.
+
+| Message | Sémantique |
+|---|---|
+| `Console readLine` | Rend la ligne tapée au clavier, sans sa fin, en String. Fin de flux : nil |
+| `Console error: uneString` | Écrit sur la sortie d'erreur, sans fin de ligne |
+| `Console errorLn: uneString` | Écrit sur la sortie d'erreur, avec la fin de ligne |
+
 ## 3. Runtime — architecture Java
 
 Un contexte = un monde : toute classe, tout objet connaît
@@ -974,3 +1025,10 @@ Une erreur de syntaxe remonte en `ParseCancellationException`
   erreur, le cas prévu se gère par
   detect:ifNone:. Le tri parle le < du langage ;
   le comparateur sur mesure rend un entier.
+
+- 07/12 : File et Console naissent au noyau. Un
+  mode, un sélecteur ; la fin de fichier rend nil ;
+  chaque fichier se ferme explicitement ; les
+  écritures sont immédiates. Le binaire, le mode
+  mixte et le déplacement viendront en v2, où le
+  déplacement est exact : en octets.
