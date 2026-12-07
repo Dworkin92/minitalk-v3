@@ -921,7 +921,24 @@
   ('\[' devient '['). Non documenté ; un jour,
   un écriteau.
   300 tests OK — pile rond !
-  
+
+### 07/12/2026
+
+* La famille Array s'agrandit : reject: le
+  miroir, detect: l'affirmation, reversed,
+  sorted et son comparateur, anySatisfy: et
+  allSatisfy: les deux scruteurs. La doctrine
+  garde ses rigueurs : blocs strictement
+  booléens, detect: qui hurle si le monde le
+  contredit — pas de tableau vide en cachette :
+  detect rend un élément, il ne change pas de
+  type selon la chance.
+* Une leçon de compteur au passage : #(1 3 5)
+  anySatisfy: even ne peut pas être vrai —
+  trois nombres impairs. La machine avait
+  raison, l'arithmétique du cuisinier non.
+  314 tests OK !
+
 ## Prochain objectif
 
 ### Notes pour plus tard
@@ -935,14 +952,6 @@
 
 1. Le confort immédiat (petits chantiers, effets visibles chaque session)
 
-  - String :
-    * optionnellement : ajout des substitutions de chaîne en utilisant des pattern regex pour la recherche.
-
-
-  - Array :
-    * detect:ifNone:,
-    * inject:into: (le couteau suisse),
-    * with:do:, asSorted, la concaténation ,.
 
   - Les finitions promises au journal : 
     * le message « Echec primitive » qui nomme le sélecteur MiniTalk au lieu du nom Java,

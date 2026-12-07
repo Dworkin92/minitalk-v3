@@ -802,7 +802,14 @@ monde donné : `#a == #a` est vrai. `asString` retourne le nom sans le `#`.
  | `collect: unBloc` | tableau des valeurs du bloc |
  | `select: unBloc` | éléments pour lesquels le bloc retourne vrai — **strictement booléen**, sinon `MTException` |
  | `detect: scanBloc ifNone: unBloc` | Rend le premier élément pour lequel `scanBloc` dit vrai. Si aucun ne convient, rend la valeur de `unBloc` (ifNone:). Le bloc de détection doit être strictement booléen, comme select: |
- | `inject: uneGraine into: unBloc` | `unBloc` est une opération à deux arguments : l'accumulateur (le résultat du tour précédent) et l'élément courant de l'array receveur. Itérée sur chaque élément, de gauche à droite ; la première opération reçoit `uneGraine` comme accumulateur. Rend l'accumulateur final. #(1 2 3) inject: 0 into: [:acc :e | acc + e] rend 6  |
+ | `unArray reject: unBloc` | Le miroir exact de `select:` : garde les éléments pour lesquels le bloc dit **faux**. Le bloc doit être strictement booléen. `#(1 2 3 4) reject: [:e | e even]` rend `#(1 3)` |
+ | `unArray detect: unBloc` | Rend le premier élément pour lequel le bloc dit vrai. C'est une affirmation : si aucun ne convient, erreur explicite — la voie douce est `detect:ifNone:`. Le bloc doit être strictement booléen |
+ | `unArray reversed` | Rend un nouveau tableau : les mêmes éléments dans l'ordre inverse. Le receveur reste intact |
+ | `unArray sorted` | Rend un nouveau tableau, trié du plus petit au plus grand par le message `<` du langage : tout objet qui parle `<` peut être trié. Tri stable ; le receveur reste intact |
+ | `unArray sorted: unBloc` | Rend un nouveau tableau, trié par un bloc comparateur à deux arguments, qui rend un Integer : négatif si le premier va avant, positif s'il va après, nul s'ils se valent. `#(1 2 3) sorted: [:a :b \| b - a]` rend `#(3 2 1)` |
+ | `unArray anySatisfy: unBloc` | Vrai si au moins un élément dit vrai. Le bloc doit être strictement booléen |
+ | `unArray allSatisfy: unBloc` | Vrai si tous les éléments disent vrai. Le bloc doit être strictement booléen |
+ | `inject: uneGraine into: unBloc` | `unBloc` est une opération à deux arguments : l'accumulateur (le résultat du tour précédent) et l'élément courant de l'array receveur. Itérée sur chaque élément, de gauche à droite ; la première opération reçoit `uneGraine` comme accumulateur. Rend l'accumulateur final. `#(1 2 3) inject: 0 into: [:acc :e \| acc + e]` rend `6`  |
  | `includes: unObjet` | vrai si un élément est égal par son message `=` (égalité profonde) |
 
 Affichage : `#(1 2 3)`, tableaux imbriqués compris ; les chaînes
@@ -959,3 +966,11 @@ Une erreur de syntaxe remonte en `ParseCancellationException`
   ouverte à un sélecteur dédié. Le confort arrive
   chez Integer (timesRepeat:) et Array
   (detect:ifNone:, inject:into:).
+
+- 07/12 : la famille Array s'agrandit de sept
+  membres (reject:, detect:, reversed, sorted,
+  sorted:, anySatisfy:, allSatisfy:). detect:
+  seul est une affirmation : l'absence est une
+  erreur, le cas prévu se gère par
+  detect:ifNone:. Le tri parle le < du langage ;
+  le comparateur sur mesure rend un entier.
