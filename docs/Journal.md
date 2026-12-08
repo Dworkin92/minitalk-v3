@@ -959,6 +959,27 @@
   dans les chemins d'erreur.
   325 tests OK !
 
+### 08/12/2026
+
+* Le binaire. Les enregistrements à taille
+  définie ont leur lit d'octets : lectures et
+  écritures typées, big-endian comme Java et le
+  réseau, chaînes fixes bourrées de nuls. La
+  fin de fichier rend nil, l'enregistrement
+  coupé en deux se crie — un fichier tronqué ne
+  se murmure pas. Le déplacement enfin exact :
+  en octets, et déplacer le curseur n'écrit
+  rien — le banc a repris l'architecte qui
+  l'avait confondu.
+  
+* Les tests croisés Java : DataInputStream juge
+  du big-endian, l'expert du protocole teste le
+  dialecte. Et Windows a repris la main six
+  fois sur ses loquets : tout fichier ouvert
+  par un test est fermé par le test, même dans
+  les chemins d'erreur.
+  341 tests OK !
+
 ## Prochain objectif
 
 ### Notes pour plus tard

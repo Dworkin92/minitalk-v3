@@ -871,6 +871,32 @@ Lire dans un fichier ouvert en écriture, ou
 écrire dans un fichier ouvert en lecture : erreur
 explicite.
 
+### File binaire
+
+Le fichier binaire parle en OCTETS exacts :
+lectures et écritures typées, big-endian (convention Java et réseau), chaînes à taille
+fixe bourrées d'octets nuls. La fin de fichier rend nil ; un enregistrement coupé en deux est
+une erreur explicite, pas un silence.
+
+| Message | Sémantique |
+|---|---|
+| `File openBinaryRead: unChemin` | Ouvre le fichier binaire en lecture. Absent : erreur. Rend un File |
+| `File openBinaryWrite: unChemin` | Ouvre le fichier binaire en écriture : créé s'il n'existe pas, VIDÉ s'il existe. Rend un File |
+| `File openBinaryReadWrite: unChemin` | Ouvre le fichier binaire en lecture ET écriture : créé s'il n'existe pas, CONSERVÉ sinon, curseur à l'octet 0. Rend un File |
+| `unFile readByte` | Rend l'octet courant comme Integer (0 à 255). Fin de fichier : nil |
+| `unFile readLong` | Rend les 8 octets suivants comme Integer (big-endian). Hors des bornes de l'Integer du langage : erreur explicite. Fin de fichier : nil ; 8 octets incomplets : erreur « fichier tronqué » |
+| `unFile readFloat` | 4 octets, IEEE 754 simple, rend un Float. Fin de fichier : nil |
+| `unFile readDouble` | 8 octets, IEEE 754 double, rend un Float. Fin de fichier : nil |
+| `unFile readFixedString: n` | Rend les n octets suivants comme String : la chaîne s'arrête au premier octet nul (UTF-8). n doit être positif ; octets incomplets : erreur « fichier tronqué » |
+| `unFile writeByte: unInteger` | Écrit un octet (0 à 255, refuse autrement) |
+| `unFile writeLong: unInteger` | Écrit l'Integer sur 8 octets, big-endian |
+| `unFile writeFloat: unFloat` | 4 octets, IEEE 754 simple |
+| `unFile writeDouble: unFloat` | 8 octets, IEEE 754 double |
+| `unFile writeFixedString: uneString octets: n` | Écrit la chaîne sur n octets exactement, complétée d'octets nuls. Trop longue : erreur explicite |
+| `unFile position` | Rend l'octet courant du curseur, comme Integer |
+| `unFile position: n` | Déplace le curseur à l'octet n (positif ou nul, dans le fichier) ; rend le fichier. Déplacer n'écrit pas : la position marche en lecture comme en écriture |
+| `unFile atEnd` | Vrai quand il ne reste rien. Binaire : le curseur est à la fin ; texte : mark/reset |
+
 ### Console
 
 Les canaux standard : jamais ouverts, jamais
@@ -941,21 +967,25 @@ Une erreur de syntaxe remonte en `ParseCancellationException`
 ## 5. Décisions retenues
 
 - 21/10 : un contexte = un monde ; vocabulaire MTContext.
+
 - 24/10 : `|` réservé ; conditions strictement
   booléennes ; `whileTrue:` retourne le nombre
   d'itérations ; affectation exige une variable déclarée.
+
 - 25/10 : éléments de `#(...)` = variables (divergence
   assumée avec Smalltalk) ; éléments limités à littéral,
   variable, symbole, tableau imbriqué ; le tableau est
   reconstruit à chaque évaluation ; intervalles par
   message `to:`, pas de syntaxe dédiée (« tout est
   message »).
+
 - 26/10 : symboles exposés au langage (`#ident`) ;
   `MTSymbol` reste le pool hors des mondes,
   `MTSymbolObject` en est le représentant par contexte ;
   `select:` strictement booléen ; `do:` retourne le
   récepteur ; pas encore de déclaration de variables au
   niveau programme (seuls les blocs déclarent).
+
 - 29/10 : `and:`/`or:` paresseux (court-circuit, opérande
   bloc ou booléen, résultat strictement booléen) ;
   Float avec **promotion locale** (`7 / 3 + 3.6` = 5.6,
@@ -1032,3 +1062,13 @@ Une erreur de syntaxe remonte en `ParseCancellationException`
   écritures sont immédiates. Le binaire, le mode
   mixte et le déplacement viendront en v2, où le
   déplacement est exact : en octets.
+
+- 08/12 : le binaire entre en octets exacts.
+  Big-endian, chaînes fixes nulles, un type un
+  sélecteur. La fin rend nil, l'enregistrement
+  tronqué est une erreur. Le déplacement vit ici,
+  en octets, et n'écrit pas : lecture ou
+  écriture, le curseur se déplace. readLong
+  refuse hors des bornes de l'Integer du langage
+  — un jour d'entiers 64 bits rouvrira cette
+  garde.

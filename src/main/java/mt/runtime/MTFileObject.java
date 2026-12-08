@@ -16,13 +16,17 @@ public final class MTFileObject
         implements MTObject {
 
     /** Le mode, pour les gardes de contrat */
-    public enum Mode { READ, WRITE, APPEND }
+    public enum Mode {
+        READ, WRITE, APPEND,
+        BINARY_READ, BINARY_WRITE, BINARY_READ_WRITE
+    }
 
     private final MTClass mtClass;
     private final Mode mode;
     private final String path;
     private final java.io.BufferedReader reader;
     private final java.io.Writer writer;
+    private final java.io.RandomAccessFile raf;
 
     private boolean closed = false;
 
@@ -38,6 +42,22 @@ public final class MTFileObject
         this.path = path;
         this.reader = reader;
         this.writer = writer;
+        this.raf = null;
+    }
+
+    /** (08/12) Constructeur BINAIRE : octets exacts */
+    public MTFileObject(
+            MTClass mtClass,
+            Mode mode,
+            String path,
+            java.io.RandomAccessFile raf) {
+
+        this.mtClass = mtClass;
+        this.mode = mode;
+        this.path = path;
+        this.reader = null;
+        this.writer = null;
+        this.raf = raf;
     }
 
     public Mode mode() {
@@ -54,6 +74,10 @@ public final class MTFileObject
 
     public java.io.Writer writer() {
         return writer;
+    }
+
+    public java.io.RandomAccessFile raf() {
+        return raf;
     }
 
     /** Garde : le fichier doit etre ouvert */
@@ -74,6 +98,9 @@ public final class MTFileObject
             }
             if (writer != null) {
                 writer.close();
+            }
+            if (raf != null) {
+                raf.close();
             }
         }
     }
